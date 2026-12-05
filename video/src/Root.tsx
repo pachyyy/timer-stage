@@ -10,6 +10,7 @@ import { RunTimer } from "./scenes/RunTimer";
 import { ShareScreen } from "./scenes/ShareScreen";
 import { SignIn } from "./scenes/SignIn";
 import { Story, STORY_DURATION } from "./scenes/Story";
+import { Week1Reel, WEEK1_REEL_DURATION } from "./scenes/Week1Reel";
 import { Week2Reel, WEEK2_REEL_DURATION } from "./scenes/Week2Reel";
 
 /**
@@ -176,6 +177,15 @@ export const RemotionRoot: React.FC = () => {
       />
     </Folder>
     <Folder name="Social">
+      {/* Week 1 reel of the January 2027 plan — `npm run reel:week1` renders the MP4. */}
+      <Composition
+        id="Week1Reel"
+        component={Week1Reel}
+        durationInFrames={WEEK1_REEL_DURATION}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
       {/* Week 2 reel of the January 2027 plan — `npm run reel:week2` renders the MP4. */}
       <Composition
         id="Week2Reel"

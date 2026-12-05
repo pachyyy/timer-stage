@@ -12,7 +12,7 @@ import { ViewerScreen } from "../components/app/ViewerScreen";
 import { makeT } from "../lib/i18n";
 import { pressScale, progress, typed } from "../lib/motion";
 import { easeOut, geistMono, geistSans } from "../lib/theme";
-import { GRADIENT, Headline, LABEL, Wordmark, pulseGlow, useRise } from "./Story";
+import { GRADIENT, Headline, LABEL, Wordmark, useRise } from "./Story";
 
 export type Week2ReelProps = {
   roomCode: string;
@@ -21,38 +21,67 @@ export type Week2ReelProps = {
 
 export const WEEK2_REEL_DURATION = 420;
 
-const CUES = { start: 75, amber: 150, msgTap: 195, send: 240, red: 315, end: 375 };
+const FPS = 30;
+const CUES = { start: 75, amber: 150, msgTap: 165, send: 195, skipStart: 225, skipMid: 255, skipEnd: 285, red: 315, end: 375 };
 /** The message clears itself a little after the timer goes red. */
 const MESSAGE_CLEARS = 345;
 const MESSAGE = "Please wrap up";
 const TYPE_DELAY = 4;
 const MESSAGE_FPC = 1.5;
-const START_MS = 78_000;
+/** Chosen so the countdown reaches exactly 1:00 (where the app's default wrap-up warning starts) on the amber cue. */
+const START_MS = 62_500;
+const SKIP_TO_MS = 1_000;
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 /**
- * Fast-forwarded through the segment's last minute (the real screen counts in real time). The amber
- * stretch runs at a steady pace so the "please wrap up" message lands with a believable amount of
- * time still on the clock, and it still reaches zero exactly on the red cue.
+ * The clock runs in real time wherever the digits are readable, because digits that change many
+ * times a second read as flicker. The one stretch that can't be real time (the app's wrap-up
+ * warning is a whole minute) is a labelled fast-forward: the digits dim, jump once at their dimmest
+ * moment (`skipMid`), and come back counting in real time at about 0:02. The colours still change
+ * on cue, and nothing ever counts fast.
  */
 const remainingAt = (frame: number): number => {
   if (frame < CUES.start) return START_MS;
-  if (frame < CUES.amber)
-    return interpolate(frame, [CUES.start, CUES.amber], [START_MS, 60_400], { ...clamp, easing: easeOut });
-  if (frame < CUES.red)
-    return interpolate(frame, [CUES.amber, CUES.red], [60_000, 400], clamp);
-  return interpolate(frame, [CUES.red, WEEK2_REEL_DURATION], [-1_000, -14_000], { ...clamp, easing: easeOut });
+  if (frame < CUES.skipMid) return START_MS - ((frame - CUES.start) / FPS) * 1000;
+  if (frame < CUES.red) return SKIP_TO_MS - ((frame - CUES.skipEnd) / FPS) * 1000;
+  return -700 - ((frame - CUES.red) / FPS) * 1000;
+};
+
+/**
+ * A soft "this screen just updated" glow. Deliberately a box-shadow, not a CSS filter: the headless
+ * renderer intermittently dropped whole devices from single frames when a filter sat on them, which
+ * showed up as flicker in the finished video.
+ */
+const softGlow = (frame: number, ats: number[]): React.CSSProperties => {
+  const p = Math.max(0, ...ats.map((at) => interpolate(frame, [at, at + 6, at + 30], [0, 1, 0], clamp)));
+  return { boxShadow: `0 0 ${40 * p}px ${8 * p}px rgba(255, 90, 60, ${0.45 * p})` };
 };
 
 const OPERATOR = { x: 60, y: 450, w: 960, h: 600, scale: 1.06 };
 const MONITOR = { w: 676, h: 380, y: 1078 };
 
+/** Fades a headline out over its last few frames so a swap never leaves one blank frame between lines. */
+export const FadeOut: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  return <AbsoluteFill style={{ opacity: interpolate(frame, [durationInFrames - 6, durationInFrames], [1, 0], clamp) }}>{children}</AbsoluteFill>;
+};
+
+const HEADLINES: { from: number; to: number; lines: [string, string] }[] = [
+  { from: 0, to: CUES.start, lines: ["How does a speaker", "know when to wrap up?"] },
+  { from: CUES.start, to: CUES.amber, lines: ["One tap.", "Every screen counts."] },
+  { from: CUES.amber, to: CUES.skipStart, lines: ["Amber says wrap up.", "Send a message."] },
+  { from: CUES.skipStart, to: CUES.skipEnd, lines: ["Fast-forward.", "Every screen keeps up."] },
+  { from: CUES.skipEnd, to: CUES.end, lines: ["Red means", "overtime."] },
+];
+
 /**
  * Week 2 reel (Thursday 14 January 2027): "How does a speaker know when to wrap up?" — 14 seconds,
- * 9:16, dark. Start, the timer turns amber, the operator sends a message, the timer turns red,
- * brand card. The operator panel is on top and the stage screen below it, both from the same
- * mirrored app components as the Instagram story, so the two pieces look like one product.
+ * 9:16, dark. Start, the timer turns amber, the operator sends a message, a fast-forward to the
+ * end, the timer turns red, brand card. The operator panel is on top and the stage screen below
+ * it, both from the same mirrored app components as the Instagram story, so the two pieces look
+ * like one product. The address bar is hidden: a reel shouldn't advertise a staging-style domain.
  *
  * Like the story, every cue sits on a multiple of 15 frames (120 BPM at 30 fps) so clicks and
  * colour changes land on the kick of `public/story/music.wav` — run `npm run story:audio` once
@@ -72,12 +101,14 @@ export const Week2Reel: React.FC<Week2ReelProps> = ({ roomCode, segmentName }) =
   const draft = typed(frame, CUES.msgTap + TYPE_DELAY, MESSAGE, MESSAGE_FPC);
   const sent = frame >= CUES.send;
   const live = frame >= CUES.send + 2 && frame < MESSAGE_CLEARS;
-  const shown = progress(frame, CUES.send + 3, 6) - progress(frame, MESSAGE_CLEARS, 8);
+  const shown = progress(frame, CUES.send + 3, 10) - progress(frame, MESSAGE_CLEARS, 10);
   const operator = useRise(4);
   const monitor = useRise(10);
   // Each screen lands a beat after the action that caused it, like a real round trip.
-  const glow = pulseGlow(frame, [CUES.start + 2, CUES.send + 2]);
-  const backdrop = 0.26 + 0.12 * interpolate((frame - 15) % 15, [0, 10], [1, 0], clamp) * (frame >= 30 ? 1 : 0);
+  const glow = softGlow(frame, [CUES.start + 2, CUES.send + 2]);
+  // 0 → 1 while the clock skips ahead: the digits dim instead of strobing (opacity only, no filter).
+  const skip = progress(frame, CUES.skipStart, 8) - progress(frame, CUES.skipEnd - 8, 8);
+  const readoutStyle: React.CSSProperties = { opacity: 1 - 0.85 * skip };
   const endCard = progress(frame, CUES.end, 12);
 
   return (
@@ -88,30 +119,24 @@ export const Week2Reel: React.FC<Week2ReelProps> = ({ roomCode, segmentName }) =
           "--font-geist-sans": geistSans,
           "--font-geist-mono": geistMono,
           fontFamily: geistSans,
-          background: `radial-gradient(90% 45% at 50% 0%, rgba(236,48,19,${backdrop}), transparent 70%), radial-gradient(80% 35% at 50% 100%, rgba(236,48,19,${backdrop / 2}), transparent 70%), #0a0a0a`,
+          // Steady glow: a pulse on every beat reads as flicker on a screen this size.
+          background:
+            "radial-gradient(90% 45% at 50% 0%, rgba(236,48,19,0.28), transparent 70%), radial-gradient(80% 35% at 50% 100%, rgba(236,48,19,0.14), transparent 70%), #0a0a0a",
         } as React.CSSProperties
       }
     >
       <Soundtrack />
 
-      <Sequence durationInFrames={CUES.start} layout="none">
-        <Headline lines={["How does a speaker", "know when to wrap up?"]} top={250} />
-      </Sequence>
-      <Sequence from={CUES.start} durationInFrames={CUES.amber - CUES.start} layout="none">
-        <Headline lines={["One tap.", "Every screen counts."]} top={250} />
-      </Sequence>
-      <Sequence from={CUES.amber} durationInFrames={CUES.send - CUES.amber} layout="none">
-        <Headline lines={["Amber says", "wrap up."]} top={250} />
-      </Sequence>
-      <Sequence from={CUES.send} durationInFrames={CUES.red - CUES.send} layout="none">
-        <Headline lines={["Send a message.", "Every screen sees it."]} top={250} />
-      </Sequence>
-      <Sequence from={CUES.red} durationInFrames={CUES.end - CUES.red} layout="none">
-        <Headline lines={["Red means", "overtime."]} top={250} />
-      </Sequence>
+      {HEADLINES.map(({ from, to, lines }) => (
+        <Sequence key={from} from={from} durationInFrames={to - from} layout="none">
+          <FadeOut>
+            <Headline lines={lines} top={250} />
+          </FadeOut>
+        </Sequence>
+      ))}
 
       <div className="absolute" style={{ left: OPERATOR.x, top: OPERATOR.y, ...operator }}>
-        <BrowserFrame path={`/r/${roomCode}/control`} width={OPERATOR.w} height={OPERATOR.h}>
+        <BrowserFrame hideUrl path={`/r/${roomCode}/control`} width={OPERATOR.w} height={OPERATOR.h}>
           <Screen
             width={OPERATOR.w}
             height={OPERATOR.h - BROWSER_BAR_HEIGHT}
@@ -135,6 +160,7 @@ export const Week2Reel: React.FC<Week2ReelProps> = ({ roomCode, segmentName }) =
                   timerName={segmentName}
                   remainingMs={remainingMs}
                   isRunning={running}
+                  readoutStyle={readoutStyle}
                   startRef={startRef}
                   startStyle={{ scale: String(pressScale(frame, CUES.start)) }}
                 />
@@ -170,6 +196,7 @@ export const Week2Reel: React.FC<Week2ReelProps> = ({ roomCode, segmentName }) =
           message={shown > 0 ? MESSAGE : null}
           messageOpacity={shown}
           size={136}
+          readoutStyle={readoutStyle}
         />
       </Device>
 
@@ -197,7 +224,7 @@ const EndCard: React.FC<{ opacity: number; fps: number }> = ({ opacity, fps }) =
       }}
     >
       <div style={{ scale: String(0.7 + 0.3 * Math.min(1, brand)) }}>
-        <Wordmark size={136} />
+        <Wordmark size={150} />
       </div>
       <p className="font-mono text-[56px] text-white/80" style={{ opacity: handle }}>
         @clepsy.timer
@@ -233,6 +260,8 @@ const Soundtrack: React.FC = () => {
     ...keys.map((at): [number, string, number] => [at, "key", 0.25]),
     [CUES.send, "click", 0.7],
     [CUES.send + 2, "sync", 0.4],
+    [CUES.skipStart - 3, "whoosh", 0.45],
+    [CUES.skipEnd - 3, "whoosh", 0.35],
     [CUES.red, "alert", 0.4],
   ];
   return (

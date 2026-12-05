@@ -32,7 +32,8 @@
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
-    "reel:week2": "node scripts/make-story-audio.mjs && remotion render Week2Reel out/clepsy-reel-week2.mp4 --codec=h264 --crf=16"
+    "reel:week2": "node scripts/make-story-audio.mjs && remotion render Week2Reel out/clepsy-reel-week2.mp4 --codec=h264 --crf=16",
+    "reel:week1": "node scripts/make-story-audio.mjs && remotion render Week1Reel out/clepsy-reel-week1.mp4 --codec=h264 --crf=16"
   },
   "sideEffects": [
     "*.css"

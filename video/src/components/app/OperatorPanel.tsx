@@ -21,6 +21,8 @@ export const OperatorPanel: React.FC<{
   remainingMs: number;
   wrapUpMs?: number;
   isRunning: boolean;
+  /** Extra style for the digits only, e.g. a blur while a demo skips ahead in time. */
+  readoutStyle?: React.CSSProperties;
   /** Whether an event is open — gates "End event", as `hasOpenRun` does in the real panel. */
   hasOpenRun?: boolean;
   blackout?: boolean;
@@ -39,6 +41,7 @@ export const OperatorPanel: React.FC<{
   remainingMs,
   wrapUpMs = 60_000,
   isRunning,
+  readoutStyle,
   hasOpenRun = isRunning,
   blackout = false,
   flash,
@@ -52,7 +55,10 @@ export const OperatorPanel: React.FC<{
 }) => (
   <div className="flex flex-col gap-4 rounded-xl border p-5">
     <div className="text-sm text-muted-foreground">{timerName}</div>
-    <div className={`font-mono text-6xl font-semibold tabular-nums ${PHASE_CLASS[phaseFor(remainingMs, wrapUpMs)]}`}>
+    <div
+      className={`font-mono text-6xl font-semibold tabular-nums ${PHASE_CLASS[phaseFor(remainingMs, wrapUpMs)]}`}
+      style={readoutStyle}
+    >
       {formatDuration(remainingMs)}
     </div>
     <div className="flex flex-wrap items-center gap-2">

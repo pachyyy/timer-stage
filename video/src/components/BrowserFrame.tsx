@@ -7,11 +7,13 @@ export const BROWSER_BAR_HEIGHT = 44;
 /** Minimal browser window chrome — traffic lights and an address bar showing the current route. */
 export const BrowserFrame: React.FC<{
   path: string;
+  /** Show only the traffic lights, no address pill (for social posts that shouldn't show a domain). */
+  hideUrl?: boolean;
   width: number;
   height: number;
   style?: React.CSSProperties;
   children: React.ReactNode;
-}> = ({ path, width, height, style, children }) => (
+}> = ({ path, hideUrl = false, width, height, style, children }) => (
   <div
     className="absolute overflow-hidden rounded-xl border bg-background"
     style={{
@@ -30,13 +32,17 @@ export const BrowserFrame: React.FC<{
         <span className="size-3 rounded-full bg-[#febc2e]" />
         <span className="size-3 rounded-full bg-[#28c840]" />
       </div>
-      <div className="mx-auto flex h-7 w-[46%] min-w-0 items-center justify-center gap-1.5 rounded-md bg-background px-2 text-[13px] text-muted-foreground">
-        <Lock className="size-3 shrink-0" />
-        <span className="truncate">
-          {HOST}
-          {path}
-        </span>
-      </div>
+      {hideUrl ? (
+        <div className="mx-auto" />
+      ) : (
+        <div className="mx-auto flex h-7 w-[46%] min-w-0 items-center justify-center gap-1.5 rounded-md bg-background px-2 text-[13px] text-muted-foreground">
+          <Lock className="size-3 shrink-0" />
+          <span className="truncate">
+            {HOST}
+            {path}
+          </span>
+        </div>
+      )}
       {/* Balances the traffic lights so the address bar sits truly centred. */}
       <div className="w-[52px]" />
     </div>

@@ -28,6 +28,8 @@ export const ViewerScreen: React.FC<{
   message?: string | null;
   messageOpacity?: number;
   size: number;
+  /** Extra style for the digits only, e.g. a blur while a demo skips ahead in time. */
+  readoutStyle?: React.CSSProperties;
   compact?: boolean;
   /** Run the final-minute colour cycle (the real screen skips it only for reduced motion). */
   blink?: boolean;
@@ -44,6 +46,7 @@ export const ViewerScreen: React.FC<{
   message,
   messageOpacity = 1,
   size,
+  readoutStyle,
   compact,
   blink = false,
   blackout = false,
@@ -91,7 +94,7 @@ export const ViewerScreen: React.FC<{
         style={{ translate: `0 ${(message ? messageOpacity : 0) * (compact ? 12 : 24)}px` }}
       >
         <div className={`opacity-50 ${compact ? "text-xs" : "text-base"}`}>{timerName}</div>
-        <div className={`font-mono leading-none tabular-nums ${digitClass}`} style={{ fontSize: size }}>
+        <div className={`font-mono leading-none tabular-nums ${digitClass}`} style={{ fontSize: size, ...readoutStyle }}>
           {formatDuration(remainingMs)}
         </div>
       </div>
