@@ -84,7 +84,7 @@ const EndCard: React.FC = () => {
         <span className="text-[150px] leading-none font-semibold tracking-tight text-white">Clepsy</span>
       </div>
       <p className="font-mono text-[56px] text-white/90" style={{ opacity: handle }}>
-        @clepsy.timer
+        @clepsytimer
       </p>
     </AbsoluteFill>
   );

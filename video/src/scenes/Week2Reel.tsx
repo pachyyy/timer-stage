@@ -227,7 +227,7 @@ const EndCard: React.FC<{ opacity: number; fps: number }> = ({ opacity, fps }) =
         <Wordmark size={150} />
       </div>
       <p className="font-mono text-[56px] text-white/80" style={{ opacity: handle }}>
-        @clepsy.timer
+        @clepsytimer
       </p>
       <div style={{ opacity: cta }}>
         <div
