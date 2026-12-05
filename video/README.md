@@ -20,6 +20,7 @@ keeps its headlines and devices clear of the bands Instagram covers with its own
 
 `npm run reel:week2` renders the 14-second 9:16 Week 2 reel of the January 2027 social plan
 (`src/scenes/Week2Reel.tsx`, the `Week2Reel` composition) to `out/clepsy-reel-week2.mp4`. `npm run reel:week1` does the same for the 12-second text-only Week 1 reel (`Week1Reel`).
+`SocialAssets` renders transparent PNG stills of real app surfaces for the posts (agenda, a +1 min adjustment on every screen, the "Give control" hand-over): `npx remotion still SocialAssets out/agenda.png --props='{"asset":"agenda"}' --scale=2`.
 Both avoid CSS `filter` on anything large: the headless renderer intermittently dropped filtered devices from single frames, which showed up as flicker. Use box-shadow and opacity instead, and check a render by comparing frames (the stage screen must never vanish for a frame). It reuses
 the story's headline and device pieces and its synthesised audio, and its cues sit on the same
 15-frame beat. Social compositions live in the Studio's `Social` folder.

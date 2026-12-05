@@ -9,6 +9,7 @@ import { Participants } from "./scenes/Participants";
 import { RunTimer } from "./scenes/RunTimer";
 import { ShareScreen } from "./scenes/ShareScreen";
 import { SignIn } from "./scenes/SignIn";
+import { SocialAssets, SOCIAL_ASSET_SIZES } from "./scenes/SocialAssets";
 import { Story, STORY_DURATION } from "./scenes/Story";
 import { Week1Reel, WEEK1_REEL_DURATION } from "./scenes/Week1Reel";
 import { Week2Reel, WEEK2_REEL_DURATION } from "./scenes/Week2Reel";
@@ -177,6 +178,17 @@ export const RemotionRoot: React.FC = () => {
       />
     </Folder>
     <Folder name="Social">
+      {/* Transparent PNG stills of real app surfaces for the social posts — see SocialAssets.tsx. */}
+      <Composition
+        id="SocialAssets"
+        component={SocialAssets}
+        durationInFrames={1}
+        fps={30}
+        width={920}
+        height={700}
+        defaultProps={{ asset: "adjust" as const }}
+        calculateMetadata={({ props }) => SOCIAL_ASSET_SIZES[props.asset]}
+      />
       {/* Week 1 reel of the January 2027 plan — `npm run reel:week1` renders the MP4. */}
       <Composition
         id="Week1Reel"
