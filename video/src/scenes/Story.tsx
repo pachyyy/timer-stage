@@ -28,9 +28,9 @@ export type StoryProps = {
 };
 
 /** Brighter than the app's own gradient so it holds up on the dark backdrop. */
-const GRADIENT = "linear-gradient(135deg, #ff7a5c, #ec3013)";
+export const GRADIENT = "linear-gradient(135deg, #ff7a5c, #ec3013)";
 const TRANSITION = 15;
-const LABEL: React.CSSProperties = { fontSize: 26, color: "rgba(255,255,255,0.6)", marginTop: 14 };
+export const LABEL: React.CSSProperties = { fontSize: 26, color: "rgba(255,255,255,0.6)", marginTop: 14 };
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
@@ -165,7 +165,7 @@ const Soundtrack: React.FC<{ roomCode: string; participantName: string }> = ({ r
 
 // --- Shared pieces ------------------------------------------------------------------------------
 
-const useRise = (delay: number) => {
+export const useRise = (delay: number) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = spring({ frame: frame - delay, fps, config: { damping: 200 }, durationInFrames: 22 });
@@ -173,7 +173,7 @@ const useRise = (delay: number) => {
 };
 
 /** Two-line headline: a white line, then a gradient one, each rising in on its own beat. */
-const Headline: React.FC<{ lines: [string, string]; top: number; delay?: number }> = ({
+export const Headline: React.FC<{ lines: [string, string]; top: number; delay?: number }> = ({
   lines,
   top,
   delay = 4,
@@ -193,7 +193,7 @@ const Headline: React.FC<{ lines: [string, string]; top: number; delay?: number 
   );
 };
 
-const Wordmark: React.FC<{ size: number }> = ({ size }) => (
+export const Wordmark: React.FC<{ size: number }> = ({ size }) => (
   <div className="flex items-center" style={{ gap: size * 0.22 }}>
     <Logo size={size} className="rounded-[22%]" />
     <span
@@ -206,7 +206,7 @@ const Wordmark: React.FC<{ size: number }> = ({ size }) => (
 );
 
 /** A glow that flares on `at` and fades — "this screen just updated". */
-const pulseGlow = (frame: number, ats: number[]): React.CSSProperties => {
+export const pulseGlow = (frame: number, ats: number[]): React.CSSProperties => {
   const p = Math.max(
     0,
     ...ats.map((at) => interpolate(frame, [at, at + 4, at + 26], [0, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })),

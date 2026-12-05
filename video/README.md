@@ -18,6 +18,11 @@ both locales.
 `InstagramStory` composition) to `out/clepsy-instagram-story.mp4` — 1080×1920, H.264 + AAC. It
 keeps its headlines and devices clear of the bands Instagram covers with its own UI.
 
+`npm run reel:week2` renders the 14-second 9:16 Week 2 reel of the January 2027 social plan
+(`src/scenes/Week2Reel.tsx`, the `Week2Reel` composition) to `out/clepsy-reel-week2.mp4`. It reuses
+the story's headline and device pieces and its synthesised audio, and its cues sit on the same
+15-frame beat. Social compositions live in the Studio's `Social` folder.
+
 Its soundtrack is synthesised, not downloaded: `scripts/make-story-audio.mjs` writes an original
 120 BPM music bed and the UI sound effects into `public/story/` (git-ignored; `npm run story` runs
 it first, and `npm run story:audio` alone is enough before opening the story in the Studio). At
